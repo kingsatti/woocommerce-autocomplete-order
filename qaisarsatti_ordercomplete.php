@@ -3,7 +3,7 @@
  * Plugin Name: Qaisar Satti Autocomplete Order
  * Plugin URI: https://store.qaisarsatti.com
  * Description: Order complete automatically
- * Version: 1.0.0
+ * Version: 1.1.0
  * Text Domain: Qaisar Satti Store
  * Author: Qaisar Satti
  * Author URI: https://store.qaisarsatti.com
@@ -40,12 +40,16 @@
 
 }
 
-add_action( 'woocommerce_thankyou', 'qaisarsatti_completeorder'  );
-function qaisarsatti_completeorder( $orderId ) {			
-	$orderDetail = wc_get_order( $orderId );
-	if($orderDetail->get_status()!="completed")
-	{
-	$orderDetail->update_status( 'completed' );
-	}
-	return;
+// Paid orders go straight to Completed. Unpaid ones (bank transfer, cheque, cash on delivery) keep their status until paid.
+add_filter( 'woocommerce_payment_complete_order_status', 'qaisarsatti_completeorder', 10, 2 );
+function qaisarsatti_completeorder( $status, $order_id ) {
+	return wc_get_order( $order_id ) ? 'completed' : $status;
 }
+
+// Compatible with WooCommerce order storage (HPOS) and the cart and checkout blocks.
+add_action( 'before_woocommerce_init', function () {
+	if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, true );
+	}
+} );

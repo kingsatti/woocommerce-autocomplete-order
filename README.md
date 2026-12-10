@@ -2,3 +2,12 @@ The WooCommerce Auto Complete Order plugin automatically marks finished orders a
 
 
 https://store.qaisarsatti.com/download/free-woocommerce-autocomplete-order-plugin/
+
+## Changelog
+
+**1.1.0**
+- Orders are completed when their payment completes. Unpaid orders (bank transfer, cheque, cash on delivery) are no longer marked Completed on the thank-you page.
+- - Declares compatibility with WooCommerce High-Performance Order Storage (HPOS) and the cart and checkout blocks.
+
+**1.0.0**
+- First release.
